@@ -40,50 +40,67 @@ Sebuah web untuk mencatat pemasukan dan pengeluaran dari beberapa dompet. Setiap
 - Saldo boleh negatif.
 - Tidak ada transfer antar dompet.
 
-## Struktur Valid
+## Struktur Folder
 
 ```
 
-financial-tracker/
-├── config/
-│   └── database.php        
-├── includes/
-│   ├── auth.php            
-│   ├── functions.php       
-│   ├── header.php          
-│   └── footer.php          
-├── auth/
-│   ├── register.php
-│   ├── login.php
-│   └── logout.php
-├── wallets/
-│   ├── index.php           
-│   ├── create.php
-│   ├── edit.php
-│   └── delete.php
-├── categories/
-│   ├── index.php
-│   ├── create.php
-│   ├── edit.php
-│   └── delete.php
-├── transactions/
-│   ├── index.php           
-│   ├── create.php          
-│   ├── edit.php
-│   ├── delete.php
-│   └── photo.php           
-├── assets/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       ├── validation.js   
-│       └── chart.js        
-├── uploads/
-│   └── .htaccess           
-├── database.sql            
-└── index.php               
-
+├── frontend/
+│   ├── public/                 
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── Login.jsx            
+│   │   │   ├── Register.jsx         
+│   │   │   ├── Wallets.jsx          
+│   │   │   ├── Categories.jsx       
+│   │   │   ├── Home.jsx             
+│   │   │   ├── Transactions.jsx     
+│   │   │   └── Reports.jsx          
+│   │   ├── components/
+│   │   │   ├── common/              
+│   │   │   ├── master/              
+│   │   │   └── transactions/        
+│   │   ├── services/
+│   │   │   ├── api.js               
+│   │   │   ├── auth.js              
+│   │   │   ├── master.js            
+│   │   │   └── transactions.js      
+│   │   ├── App.jsx                  
+│   │   └── main.jsx
+│   └── package.json
+├── backend/
+│   ├── api/
+│   │   ├── auth.php                 
+│   │   ├── wallets.php              
+│   │   ├── categories.php           
+│   │   ├── transactions.php         
+│   │   ├── photos.php               
+│   │   └── reports.php              
+│   ├── includes/
+│   │   ├── database.php             
+│   │   ├── auth_check.php           
+│   │   ├── helpers.php              
+│   │   └── transaction_functions.php  
+│   ├── uploads/
+│   ├── .env                    
+│   └── .env.example
+├── database/
+│   ├── schema.sql
+│   └── seed.sql
+├── tests/
+├── docs/                       
+├── .gitignore
+└── README.md
 ```
+
+
+## Pembagian Tugas 
+
+|Bagian|	Haikal| 	Aqsan|
+|---|---|---|
+|Fitur|	Auth, dompet, kategori, transaksi, foto|	filter, ringkasan, grafik|
+|Tampilan| navbar, komponen khusus (form add transaksi dll)|	komponen umum , layout ,icon, grafik|
+
+
 
 ## Penggunaan AI
 
