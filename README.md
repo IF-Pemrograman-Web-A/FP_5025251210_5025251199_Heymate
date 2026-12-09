@@ -239,6 +239,35 @@ Parameter filter untuk `GET /api/transactions.php`:
 | GET | `/api/reports.php?action=monthly&tahun=2026` | Pengeluaran per bulan untuk grafik |
 
 
+## Bentuk Pesan JSON
+
+### Berhasil:
+
+```
+{ "success": true, "data": { "id": 12, "nominal": 25000 } }
+```
+
+### Daftar dengan halaman:
+
+```
+{
+  "success": true,
+  "data": [ { "id": 12, "tanggal": "2026-12-08", "nominal": 25000,
+              "tipe": "pengeluaran", "kategori": "Makan", "ikon": "🍜",
+              "dompet": "Tunai", "catatan": "", "foto_url": "/api/photos.php?id=12" } ],
+  "meta": { "page": 1, "per_page": 20, "total": 134 }
+}
+```
+
+### Gagal:
+
+```
+{
+  "success": false,
+  "message": "Data tidak valid",
+  "errors": { "nominal": "Nominal harus lebih dari 0" }
+}
+```
 
 
 ## Pembagian Tugas 
