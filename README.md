@@ -287,4 +287,4 @@ Haikal
 
 Aqsan
 * Tools: gemini
-* Link: 
+* Link: https://share.gemini.google/qycQdpHSIFTh
