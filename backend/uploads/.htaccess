@@ -1,0 +1,3 @@
+# Menutup folder uploads dari akses langsung.
+# Foto hanya boleh dibuka lewat api/photos.php yang memeriksa kepemilikan.
+Deny from all
