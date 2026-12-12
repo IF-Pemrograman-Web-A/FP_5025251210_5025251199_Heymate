@@ -1,6 +1,6 @@
 USE heymate;
 
--- Password dummy untuk kedua akun di bawah: password123
+-- Password dummy untuk kedua akun di bawah: password
 INSERT INTO users (id, username, password_hash) VALUES
 (1, 'aqsan', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
 (2, 'haikal', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
