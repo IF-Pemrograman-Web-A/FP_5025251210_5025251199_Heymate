@@ -89,7 +89,7 @@ function TransactionDetail({ tx, onClose }) {
     );
 }
 
-export default function TransactionList({ transactions = [] }) {
+export default function TransactionList({ transactions = [], filtered = false }) {
     const [selected, setSelected] = useState(null);
 
     if (transactions.length === 0) {
@@ -98,9 +98,17 @@ export default function TransactionList({ transactions = [] }) {
             <div className="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-[#141414] shadow-[3px_3px_0px_#141414] flex items-center justify-center mb-3">
             <ReceiptText className="w-6 h-6 text-[#141414]" />
             </div>
-            <p className="font-extrabold text-sm text-[#141414]">No transactions yet</p>
+            <p className="font-extrabold text-sm text-[#141414]">
+            {filtered ? 'No transactions in this category' : 'No transactions yet'}
+            </p>
             <p className="text-xs text-neutral-600 mt-1 max-w-xs">
-            Record your first expense with the <span className="font-bold">Add Transaction</span> button below.
+            {filtered ? (
+                'Choose another category or All to see every transaction.'
+            ) : (
+                <>
+                Record your first expense with the <span className="font-bold">Add Transaction</span> button below.
+                </>
+            )}
             </p>
         </div>
         );

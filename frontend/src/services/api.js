@@ -38,8 +38,20 @@ export async function apiRequest(endpoint, options = {}) {
         throw new Error('Invalid server response.');
     }
 
+    // sesi habis atau belum masuk: arahkan ke halaman login,
+    // kecuali permintaan itu memang ke auth.php (login, daftar, cek sesi)
+    if (response.status === 401 && !endpoint.includes('auth.php')) {
+        const halamanAuth = ['/login', '/register'].includes(window.location.pathname);
+        if (!halamanAuth) {
+            window.location.assign('/login');
+        }
+    }
+
     if (!response.ok || data.success === false) {
-        throw new Error(data.message || `Request failed (${response.status}).`);
+        const error = new Error(data.message || `Request failed (${response.status}).`);
+        error.status = response.status;
+        error.errors = data.errors || {};
+        throw error;
     }
 
     return data.data !== undefined ? data.data : data;

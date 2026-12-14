@@ -16,6 +16,10 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/auth_check.php';
 
+// sesi harus aktif dulu, kalau tidak $_SESSION tidak tersimpan
+// dan pengguna tetap dianggap belum masuk di endpoint lain
+mulai_sesi();
+
 $action = $_GET['action'] ?? '';
 
 switch ($action) {

@@ -30,6 +30,7 @@ if ($userId <= 0) {
     sendError('Belum masuk', 401);
 }
 
+$id     = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 match ($method) {
@@ -42,12 +43,14 @@ match ($method) {
 
 /**
  * GET — daftar transaksi dengan filter dan halaman.
- * Kondisi WHERE disusun oleh susun_filter() milik Aqsan, supaya daftar ini
+ * Kondisi WHERE disusun oleh buildTransactionFilter() milik Aqsan, supaya daftar ini
  * dan angka di laporan selalu memakai aturan filter yang sama persis.
  */
 function daftar_transaksi(int $userId): never
 {
-    $filter = susun_filter($_GET, $userId);
+    // buildTransactionFilter mengembalikan 'where' yang sudah diawali "WHERE"
+    // dan 'params' dengan kunci berawalan titik dua, misalnya ':user_id'
+    $filter = buildTransactionFilter($userId, $_GET);
     $pdo    = db();
 
     // hitung total baris dulu, untuk keperluan tombol halaman di frontend
@@ -55,7 +58,7 @@ function daftar_transaksi(int $userId): never
         SELECT COUNT(*)
         FROM transactions t
         JOIN categories c ON c.id = t.category_id
-        WHERE {$filter['where']}
+        {$filter['where']}
     ";
 
     $hitung = $pdo->prepare($sqlHitung);
@@ -74,7 +77,7 @@ function daftar_transaksi(int $userId): never
         FROM transactions t
         JOIN categories c ON c.id = t.category_id
         JOIN wallets    w ON w.id = t.wallet_id
-        WHERE {$filter['where']}
+        {$filter['where']}
         ORDER BY t.tanggal DESC, t.id DESC
         LIMIT :limit OFFSET :offset
     ";
@@ -82,7 +85,7 @@ function daftar_transaksi(int $userId): never
     $stmt = $pdo->prepare($sql);
 
     foreach ($filter['params'] as $kunci => $nilai) {
-        $stmt->bindValue(':' . $kunci, $nilai);
+        $stmt->bindValue($kunci, $nilai);
     }
 
     // LIMIT dan OFFSET wajib diikat sebagai integer,

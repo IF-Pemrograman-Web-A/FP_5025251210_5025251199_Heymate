@@ -18,3 +18,10 @@ export function createCategory(data) {
         body: JSON.stringify(data),
     });
 }
+
+export function createWallet(data) {
+    return apiRequest('/wallets.php', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
+}

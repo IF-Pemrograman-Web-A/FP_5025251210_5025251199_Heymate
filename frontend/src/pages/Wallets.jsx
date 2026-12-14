@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Wallet, WalletCards } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Plus, Wallet, WalletCards } from 'lucide-react';
 import Layout from '../components/layout/Layout';
 import Loading from '../components/common/Loading';
 import Alert from '../components/common/Alert';
 import WalletCard, { StatBubble } from '../components/wallets/WalletCard';
+import WalletForm from '../components/wallets/WalletForm';
 import { formatRupiah } from '../components/dashboard/SummaryCards';
 import { getWallets } from '../services/master';
 import { getAllTransactions } from '../services/transactions';
@@ -29,6 +30,9 @@ export default function Wallets() {
     const [transactions, setTransactions] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [formOpen, setFormOpen] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         let active = true;
@@ -58,7 +62,7 @@ export default function Wallets() {
         return () => {
         active = false;
         };
-    }, []);
+    }, [reloadKey]);
 
     const arus = useMemo(() => (transactions ? hitungArus(transactions) : null), [transactions]);
 
@@ -78,13 +82,25 @@ export default function Wallets() {
     }, [wallets, arus]);
 
     return (
-        <Layout>
+        <Layout
+        rightAction={
+            <button
+            type="button"
+            onClick={() => setFormOpen(true)}
+            className="hm-btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 border-2 border-[#141414] shadow-[3px_3px_0px_#141414] text-[#141414] font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+            >
+            <Plus className="w-4 h-4 stroke-[2.75]" />
+            <span>Add Wallet</span>
+            </button>
+        }
+        >
         <div className="space-y-6">
             <div>
             <h1 className="text-2xl font-black tracking-tight text-[#141414]">Wallets</h1>
             <p className="text-xs text-neutral-600">Money in, money out, and the balance of each wallet</p>
             </div>
 
+            {success && <Alert type="success" message={success} onClose={() => setSuccess('')} />}
             {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
             {loading ? (
@@ -96,7 +112,7 @@ export default function Wallets() {
                 </div>
                 <p className="font-extrabold text-sm text-[#141414]">No wallets yet</p>
                 <p className="text-xs text-neutral-600 mt-1 max-w-xs">
-                Your wallets and their inflow, outflow, and total will show up here.
+                Add your first wallet with the <span className="font-bold">Add Wallet</span> button at the top right.
                 </p>
             </div>
             ) : (
@@ -143,6 +159,15 @@ export default function Wallets() {
             </>
             )}
         </div>
+
+        <WalletForm
+            isOpen={formOpen}
+            onClose={() => setFormOpen(false)}
+            onSaved={() => {
+            setSuccess('Wallet saved.');
+            setReloadKey((k) => k + 1);
+            }}
+        />
         </Layout>
     );
 }

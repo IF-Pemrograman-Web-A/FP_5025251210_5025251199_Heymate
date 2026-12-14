@@ -5,8 +5,9 @@ import Loading from '../components/common/Loading';
 import Alert from '../components/common/Alert';
 import TransactionList from '../components/transactions/TransactionList';
 import TransactionForm from '../components/transactions/TransactionForm';
+import CategoryFilter from '../components/transactions/CategoryFilter';
 import { getAllTransactions } from '../services/transactions';
-import { getWallets } from '../services/master';
+import { getCategories, getWallets } from '../services/master';
 
 export default function Transactions() {
     const [transactions, setTransactions] = useState([]);
@@ -17,6 +18,8 @@ export default function Transactions() {
     const [formOpen, setFormOpen] = useState(false);
 
     const [reloadKey, setReloadKey] = useState(0);
+    const [categories, setCategories] = useState([]);
+    const [categoryId, setCategoryId] = useState('');
 
     useEffect(() => {
         let active = true;
@@ -25,13 +28,15 @@ export default function Transactions() {
         setLoading(true);
         setError('');
         try {
-            const [txList, walletList] = await Promise.all([
-            getAllTransactions(),
+            const [txList, walletList, categoryList] = await Promise.all([
+            getAllTransactions({ category_id: categoryId }),
             getWallets().catch(() => []),
+            getCategories().catch(() => []),
             ]);
             if (!active) return;
             setTransactions(txList);
             setWallets(walletList);
+            setCategories(categoryList);
         } catch (err) {
             if (active) setError(err.message || 'Failed to load transactions.');
         } finally {
@@ -43,7 +48,7 @@ export default function Transactions() {
         return () => {
         active = false;
         };
-    }, [reloadKey]);
+    }, [reloadKey, categoryId]);
 
     return (
         <Layout rightAction={<span />}>
@@ -58,10 +63,14 @@ export default function Transactions() {
             {success && <Alert type="success" message={success} onClose={() => setSuccess('')} />}
             {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
+            {categories.length > 0 && (
+            <CategoryFilter categories={categories} value={categoryId} onChange={setCategoryId} />
+            )}
+
             {loading ? (
             <Loading text="Loading transactions..." />
             ) : (
-            <TransactionList transactions={transactions} />
+            <TransactionList transactions={transactions} filtered={categoryId !== ''} />
             )}
         </div>
 
