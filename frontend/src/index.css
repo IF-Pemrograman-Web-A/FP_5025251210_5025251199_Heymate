@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #F4F1EA;
+    background-image: radial-gradient(#14141418 1.25px, transparent 1.25px);
+    background-size: 22px 22px;
+    color: #141414;
+    font-feature-settings: "tnum" on, "lnum" on;
+    @apply antialiased selection:bg-amber-300 selection:text-neutral-950;
+  }
+}
+
+.hm-card {
+  background-color: #FFFDF9;
+  border: 2px solid #141414;
+  box-shadow: 4px 4px 0px #141414;
+}
+
+.hm-card-sm {
+  background-color: #FFFDF9;
+  border: 2px solid #141414;
+  box-shadow: 2px 2px 0px #141414;
+}
+
+.hm-btn-press {
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hm-btn-press:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #141414;
+}
+
+.hm-btn-press:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #141414;
+}
