@@ -1,0 +1,20 @@
+import { apiRequest } from './api';
+
+export function getWallets() {
+    return apiRequest('/wallets.php').then((res) =>
+        Array.isArray(res) ? res : res?.wallets || []
+    );
+}
+
+export function getCategories(tipe) {
+    return apiRequest('/categories.php', { params: { tipe } }).then((res) =>
+        Array.isArray(res) ? res : res?.categories || []
+    );
+}
+
+export function createCategory(data) {
+    return apiRequest('/categories.php', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
+}
