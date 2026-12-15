@@ -13,7 +13,7 @@ export default defineConfig({
         rewrite: (path) =>
           path.replace(
             /^\/api/,
-            '/Final Project/FP_5025251210_5025251199_Heymate/backend/api'
+            'FP_5025251210_5025251199_Heymate/backend/api'
           ),
       },
       '/uploads': {
@@ -22,7 +22,7 @@ export default defineConfig({
         rewrite: (path) =>
           path.replace(
             /^\/uploads/,
-            '/Final Project/FP_5025251210_5025251199_Heymate/backend/uploads'
+            'FP_5025251210_5025251199_Heymate/backend/uploads'
           ),
       },
     },

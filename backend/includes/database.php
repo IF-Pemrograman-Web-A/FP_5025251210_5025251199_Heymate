@@ -52,10 +52,11 @@ function db(): PDO
     $env = muat_env(__DIR__ . '/../.env');
 
     $host = $env['DB_HOST'] ?? '127.0.0.1';
-    $nama = $env['DB_NAME'] ?? 'financial_tracker';
+    $nama = $env['DB_NAME'] ?? 'heymate';
     $user = $env['DB_USER'] ?? 'root';
     $pass = $env['DB_PASS'] ?? '';
     $port = $env['DB_PORT'] ?? '3306';
+
 
     $dsn = "mysql:host={$host};port={$port};dbname={$nama};charset=utf8mb4";
 

@@ -15,6 +15,13 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/auth_check.php';
 
+/**
+ * Jenis dompet yang diizinkan, harus sama dengan ENUM di tabel.
+ * Ditaruh sebelum match di bawah, karena const baru terdefinisi
+ * saat barisnya dijalankan.
+ */
+const JENIS_DOMPET = ['tunai', 'bank', 'ewallet'];
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -33,9 +40,6 @@ match ($method) {
     'DELETE' => hapus_dompet($userId, $id),
     default  => sendError('Metode tidak diizinkan', 405),
 };
-
-/** Jenis dompet yang diizinkan, harus sama dengan ENUM di tabel. */
-const JENIS_DOMPET = ['tunai', 'bank', 'ewallet'];
 
 /**
  * GET — daftar dompet.
