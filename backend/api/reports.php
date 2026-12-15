@@ -9,8 +9,10 @@ require_once __DIR__ . '/../includes/query_filter.php';
 
 requireMethod('GET');
 
-if (!isset($pdo) || !($pdo instanceof PDO)) {
-    sendError('Koneksi database tidak tersedia.', 500);
+$pdo = db();
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
 
 $userId = (int) ($_SESSION['user_id'] ?? 0);

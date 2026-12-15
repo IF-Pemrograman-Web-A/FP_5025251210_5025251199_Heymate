@@ -1,0 +1,24 @@
+{
+    "name": "HeyMate - Personal Finance Vault",
+    "short_name": "HeyMate",
+    "description": "Smart personal finance tracker to manage wallets, transactions, and cash flow reports.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#F4F1EA",
+    "theme_color": "#141414",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+        "src": "/HeyMate.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any maskable"
+        },
+        {
+        "src": "/HeyMate.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any maskable"
+        }
+    ]
+}
