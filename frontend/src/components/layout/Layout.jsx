@@ -15,7 +15,6 @@ const MENU_ITEMS = [
     { to: '/', label: 'HOME', sub: 'Dashboard Overview', icon: Home },
     { to: '/transactions', label: 'TRANSACTION', sub: 'History & Records', icon: ArrowLeftRight },
     { to: '/wallets', label: 'WALLET', sub: 'Manage Accounts', icon: Wallet },
-    { to: '/categories', label: 'CATEGORY', sub: 'Budget Tags', icon: Tags },
     { to: '/reports', label: 'REPORT', sub: 'Analytics & Charts', icon: BarChart3 },
     { to: '/login', label: 'ACCOUNT', sub: 'User Profile', icon: User },
 ];
