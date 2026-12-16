@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = import.meta.env.DEV ? '/api' : '/backend/api';
 
 export async function apiRequest(endpoint, options = {}) {
     const { params, ...fetchOptions } = options;
