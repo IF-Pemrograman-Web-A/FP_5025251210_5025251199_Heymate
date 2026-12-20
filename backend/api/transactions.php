@@ -32,6 +32,12 @@ if ($userId <= 0) {
 
 $id     = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+if ($method === 'POST') {
+    $override = strtoupper(trim((string) ($_GET['_method'] ?? $_POST['_method'] ?? '')));
+    if ($override === 'PUT') {
+        $method = 'PUT';
+    }
+}
 
 match ($method) {
     'GET'    => daftar_transaksi($userId),
