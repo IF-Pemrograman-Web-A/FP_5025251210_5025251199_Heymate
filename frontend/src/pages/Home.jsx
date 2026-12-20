@@ -7,6 +7,12 @@ import Alert from '../components/common/Alert';
 import { getReports } from '../services/reports';
 import { apiRequest } from '../services/api';
 
+/**
+ * Author : Aqsan
+ * Halaman dashboard utama (ringkasan saldo dan daftar transaksi terbaru).
+ * status : dipanggil oleh App.jsx (route /).
+ */
+
 export default function Home() {
     const [summary, setSummary] = useState(null);
     const [transactions, setTransactions] = useState([]);

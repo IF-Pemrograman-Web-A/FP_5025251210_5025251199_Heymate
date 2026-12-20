@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Author : Aqsan
+ * Menyusun klausa WHERE dinamis dan aman (PDO placeholder) untuk filter transaksi & laporan.
+ * Status : dipanggil oleh api/transactions.php dan api/reports.php.
+ */
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';

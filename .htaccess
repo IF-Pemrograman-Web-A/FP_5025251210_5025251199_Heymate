@@ -1,3 +1,7 @@
+# Author : Aqsan
+# Mengarahkan URL /api dan /uploads ke backend, SPA fallback ke index.html, serta mengatur cache sw.js (PWA).
+# Status : dipanggil oleh server Apache (mod_rewrite & mod_headers).
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

@@ -9,6 +9,12 @@ import { formatRupiah } from '../components/dashboard/SummaryCards';
 import { getReports } from '../services/reports';
 import { apiRequest } from '../services/api';
 
+/**
+ * Author : Aqsan
+ * Halaman laporan keuangan (filter, total pemasukan/pengeluaran, grafik bulanan, & rincian kategori).
+ * status : dipanggil oleh App.jsx (route /reports).
+ */
+
 const INITIAL_FILTERS = {
     dari: '',
     sampai: '',

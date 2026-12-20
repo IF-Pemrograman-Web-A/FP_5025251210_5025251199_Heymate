@@ -1,5 +1,11 @@
 const API_BASE = import.meta.env.DEV ? '/api' : '/backend/api';
 
+/**
+ * Author : Aqsan
+ * Wrapper fetch utama ke backend (otomatis atur API_BASE, cookie sesi, FormData, & redirect 401).
+ * status : dipanggil oleh semua services/*.js (auth.js, master.js, transactions.js, reports.js).
+ */
+
 export async function apiRequest(endpoint, options = {}) {
     const { params, ...fetchOptions } = options;
     const isFormData = fetchOptions.body instanceof FormData;

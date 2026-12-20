@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Author : Aqsan
+ * Endpoint laporan keuangan (ringkasan saldo real-time, rekap per kategori, dan tren bulanan).
+ * status : dipanggil oleh services/reports.js, Home.jsx, dan Reports.jsx.
+ */
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/database.php';

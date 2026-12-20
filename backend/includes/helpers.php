@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Author: Aqsan
+ * Helper standar API (format respons JSON, baca input, validasi tanggal, cek metode HTTP).
+ * Status: dipanggil oleh semua endpoint API.
+ */
+
 declare(strict_types=1);
 
 function sendSuccess(mixed $data = null, int $statusCode = 200): void
