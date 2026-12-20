@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$baseUrl = 'http://localhost/Final%20Project/FP_5025251210_5025251199_Heymate/backend/api';
+$baseUrl = 'http://localhost/FP_5025251210_5025251199_Heymate/backend/api';
 $rootDir = dirname(__DIR__);
 $cookieFile = __DIR__ . '/.test_cookie_a.txt';
 if (file_exists($cookieFile)) {
