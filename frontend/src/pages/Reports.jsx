@@ -70,7 +70,7 @@ export default function Reports() {
         total_transaksi: 0,
     };
 
-    const breakdown = report?.category_breakdown || [];
+    const breakdown = report?.by_category || [];
     const monthlyTrend = report?.monthly_trend || [];
 
     return (

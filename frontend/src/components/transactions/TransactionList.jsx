@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { ChevronRight, ChevronDown, ReceiptText, ImageOff } from 'lucide-react';
+import { ChevronRight, ChevronDown, ReceiptText, ImageOff, Trash2, Pencil } from 'lucide-react';
 import Modal from '../common/Modal';
+import Button from '../common/Button';
+import Alert from '../common/Alert';
 import CategoryIcon from '../common/CategoryIcon';
 import { formatRupiah } from '../dashboard/SummaryCards';
+import { deleteTransaction } from '../../services/transactions';
 
 function formatTanggal(tanggal) {
     if (!tanggal) return '-';
@@ -22,16 +25,40 @@ function DetailRow({ label, children }) {
     );
 }
 
-function TransactionDetail({ tx, onClose }) {
+function TransactionDetail({ tx, onClose, onDeleted, onEdit }) {
     const [showJson, setShowJson] = useState(false);
     const [fotoGagal, setFotoGagal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     if (!tx) return null;
     const isIncome = tx.tipe === 'pemasukan';
 
+    const handleDelete = async () => {
+        const yakin = window.confirm(
+            `Delete this ${isIncome ? 'income' : 'expense'} (${tx.kategori || 'Uncategorized'} - ${formatRupiah(tx.nominal)})?`
+        );
+        if (!yakin) return;
+
+        setDeleting(true);
+        setDeleteError('');
+        try {
+            await deleteTransaction(tx.id);
+            onClose();
+            onDeleted?.();
+        } catch (err) {
+            setDeleteError(err.message || 'Failed to delete transaction.');
+            setDeleting(false);
+        }
+    };
+
     return (
-        <Modal isOpen={Boolean(tx)} onClose={onClose} title="Transaction Detail">
+        <Modal isOpen={Boolean(tx)} onClose={deleting ? () => {} : onClose} title="Transaction Detail">
         <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+            {deleteError && (
+                <Alert type="error" message={deleteError} onClose={() => setDeleteError('')} />
+            )}
+
             <div className="flex items-center gap-3">
             <CategoryIcon icon={tx.ikon} className="w-11 h-11 text-xl" />
             <div className="min-w-0">
@@ -45,7 +72,7 @@ function TransactionDetail({ tx, onClose }) {
 
             <div className="hm-card-sm rounded-xl px-4 py-1">
             <DetailRow label={isIncome ? 'Inflow' : 'Outflow'}>{formatRupiah(tx.nominal)}</DetailRow>
-            <DetailRow label="Source of Funds">{tx.dompet || '-'}</DetailRow>
+            <DetailRow label={isIncome ? 'Destination Wallet' : 'Source of Funds'}>{tx.dompet || '-'}</DetailRow>
             <DetailRow label="Date">{formatTanggal(tx.tanggal)}</DetailRow>
             <DetailRow label="Note">{tx.catatan || <span className="text-neutral-500 font-medium">No note</span>}</DetailRow>
             </div>
@@ -84,12 +111,43 @@ function TransactionDetail({ tx, onClose }) {
                 </pre>
             )}
             </div>
+
+            <div className="flex items-center justify-between gap-2 pt-3 border-t-2 border-[#141414]">
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={handleDelete}
+                        disabled={deleting}
+                        className="!bg-rose-400 hover:!bg-rose-500 !text-[#141414]"
+                    >
+                        <Trash2 className="w-4 h-4" />
+                        {deleting ? 'Deleting...' : 'Delete'}
+                    </Button>
+                    {onEdit && (
+                        <Button
+                            type="button"
+                            onClick={() => {
+                                onClose();
+                                onEdit(tx);
+                            }}
+                            disabled={deleting}
+                        >
+                            <Pencil className="w-4 h-4" />
+                            Edit
+                        </Button>
+                    )}
+                </div>
+                <Button type="button" variant="secondary" onClick={onClose} disabled={deleting}>
+                    Close
+                </Button>
+            </div>
         </div>
         </Modal>
     );
 }
 
-export default function TransactionList({ transactions = [], filtered = false }) {
+export default function TransactionList({ transactions = [], filtered = false, onDeleted, onEdit }) {
     const [selected, setSelected] = useState(null);
 
     if (transactions.length === 0) {
@@ -106,7 +164,7 @@ export default function TransactionList({ transactions = [], filtered = false })
                 'Choose another category or All to see every transaction.'
             ) : (
                 <>
-                Record your first expense with the <span className="font-bold">Add Transaction</span> button below.
+                Record your first transaction with the <span className="font-bold">Add Transaction</span> button below.
                 </>
             )}
             </p>
@@ -119,8 +177,8 @@ export default function TransactionList({ transactions = [], filtered = false })
         <div className="hm-card rounded-2xl p-4 sm:p-5">
             <div className="hidden sm:grid grid-cols-[1.4fr_1fr_1fr_auto] gap-3 px-4 pb-3 mb-3 border-b-2 border-[#141414] text-[11px] font-black uppercase tracking-wider text-neutral-600">
             <span>Category</span>
-            <span className="text-right">Outflow</span>
-            <span>Source of Funds</span>
+            <span className="text-right">Amount</span>
+            <span>Wallet</span>
             <span className="w-4" />
             </div>
 
@@ -173,7 +231,15 @@ export default function TransactionList({ transactions = [], filtered = false })
             </div>
         </div>
 
-        {selected && <TransactionDetail key={selected.id} tx={selected} onClose={() => setSelected(null)} />}
+        {selected && (
+            <TransactionDetail
+                key={selected.id}
+                tx={selected}
+                onClose={() => setSelected(null)}
+                onDeleted={onDeleted}
+                onEdit={onEdit}
+            />
+        )}
         </>
     );
 }

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Alert from '../common/Alert';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from './categoryPresets';
 import { getCategories, createCategory } from '../../services/master';
-import { createTransaction } from '../../services/transactions';
+import { createTransaction, updateTransaction } from '../../services/transactions';
 
 const MAX_FOTO = 2 * 1024 * 1024;
 
@@ -32,6 +32,20 @@ function formAwal(tipe = 'pengeluaran') {
     };
 }
 
+function formDariData(tx) {
+    const tipe = tx.tipe === 'pemasukan' ? 'pemasukan' : 'pengeluaran';
+    const presets = getPresets(tipe);
+    const cocok = presets.find((p) => p.nama.toLowerCase() === (tx.kategori || '').toLowerCase());
+    return {
+        tipe,
+        kategori: cocok ? cocok.nama : presets[0].nama,
+        nominal: tx.nominal != null ? String(Math.round(Number(tx.nominal))) : '',
+        wallet_id: tx.wallet_id != null ? String(tx.wallet_id) : '',
+        tanggal: tx.tanggal || hariIni(),
+        catatan: tx.catatan || '',
+        foto: null,
+    };
+}
 
 async function pastikanKategori(preset, tipe) {
     const cari = (list) =>
@@ -52,11 +66,20 @@ async function pastikanKategori(preset, tipe) {
     }
 }
 
-export default function TransactionForm({ isOpen, onClose, onSaved, wallets = [] }) {
-    const [form, setForm] = useState(() => formAwal('pengeluaran'));
+export default function TransactionForm({ isOpen, onClose, onSaved, wallets = [], initialData = null }) {
+    const isEdit = Boolean(initialData);
+    const [form, setForm] = useState(() => (initialData ? formDariData(initialData) : formAwal('pengeluaran')));
     const [errors, setErrors] = useState({});
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) {
+            setForm(initialData ? formDariData(initialData) : formAwal('pengeluaran'));
+            setErrors({});
+            setError('');
+        }
+    }, [isOpen, initialData]);
 
     const isIncome = form.tipe === 'pemasukan';
     const activeCategories = getPresets(form.tipe);
@@ -116,19 +139,26 @@ export default function TransactionForm({ isOpen, onClose, onSaved, wallets = []
         try {
             const preset = activeCategories.find((c) => c.nama === form.kategori);
             const categoryId = await pastikanKategori(preset, form.tipe);
-            await createTransaction({
+            const payload = {
                 nominal: Number(form.nominal),
                 tanggal: form.tanggal,
                 wallet_id: form.wallet_id,
                 category_id: categoryId,
                 catatan: form.catatan.trim(),
                 foto: form.foto,
-            });
+            };
+
+            if (isEdit) {
+                await updateTransaction(initialData.id, payload);
+            } else {
+                await createTransaction(payload);
+            }
+
             setForm(formAwal('pengeluaran'));
-            onSaved?.();
+            onSaved?.(isEdit);
             onClose();
         } catch (err) {
-            setError(err.message || 'Failed to save transaction.');
+            setError(err.message || `Failed to ${isEdit ? 'update' : 'save'} transaction.`);
         } finally {
             setSaving(false);
         }
@@ -142,7 +172,7 @@ export default function TransactionForm({ isOpen, onClose, onSaved, wallets = []
         errors[key] ? <p className="mt-1 text-xs font-semibold text-rose-700">{errors[key]}</p> : null;
 
     return (
-        <Modal isOpen={isOpen} onClose={tutup} title="Add Transaction">
+        <Modal isOpen={isOpen} onClose={tutup} title={isEdit ? 'Edit Transaction' : 'Add Transaction'}>
             <form onSubmit={simpan} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
                 {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
@@ -269,7 +299,9 @@ export default function TransactionForm({ isOpen, onClose, onSaved, wallets = []
                 </div>
 
                 <div>
-                    <span className={labelClass}>Receipt Photo (optional, JPG max 2 MB)</span>
+                    <span className={labelClass}>
+                        {isEdit ? 'Replace Receipt Photo (optional, JPG max 2 MB)' : 'Receipt Photo (optional, JPG max 2 MB)'}
+                    </span>
                     <label className="flex items-center gap-2 rounded-lg border-2 border-dashed border-[#141414] bg-[#F4F1EA]/70 px-3 py-2.5 text-xs font-bold cursor-pointer hover:bg-amber-50">
                         <ImagePlus className="w-4 h-4 shrink-0" />
                         <span className="truncate">{form.foto ? form.foto.name : 'Choose a photo'}</span>
@@ -288,7 +320,7 @@ export default function TransactionForm({ isOpen, onClose, onSaved, wallets = []
                         Cancel
                     </Button>
                     <Button type="submit" disabled={saving}>
-                        {saving ? 'Saving...' : 'Save'}
+                        {saving ? 'Saving...' : isEdit ? 'Update' : 'Save'}
                     </Button>
                 </div>
             </form>

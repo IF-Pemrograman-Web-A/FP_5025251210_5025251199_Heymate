@@ -35,3 +35,29 @@ export function createTransaction({ nominal, tanggal, wallet_id, category_id, ca
 
     return apiRequest('/transactions.php', { method: 'POST', body });
 }
+
+/** Menghapus transaksi berdasarkan ID (backend juga menghapus foto struk terkait). */
+export function deleteTransaction(id) {
+    return apiRequest('/transactions.php', {
+        method: 'DELETE',
+        params: { id },
+    });
+}
+
+/** Memperbarui transaksi berdasarkan ID (memakai POST + _method=PUT agar PHP bisa membaca FormData/foto). */
+export function updateTransaction(id, { nominal, tanggal, wallet_id, category_id, catatan, foto }) {
+    const body = new FormData();
+    body.append('_method', 'PUT');
+    body.append('nominal', String(nominal));
+    body.append('tanggal', tanggal);
+    body.append('wallet_id', String(wallet_id));
+    body.append('category_id', String(category_id));
+    body.append('catatan', catatan || '');
+    if (foto) body.append('foto', foto);
+
+    return apiRequest('/transactions.php', {
+        method: 'POST',
+        params: { id },
+        body,
+    });
+}

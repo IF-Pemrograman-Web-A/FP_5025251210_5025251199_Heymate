@@ -14,6 +14,7 @@ export default function Transactions() {
     const [wallets, setWallets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [editingTx, setEditingTx] = useState(null);
     const [success, setSuccess] = useState('');
     const [formOpen, setFormOpen] = useState(false);
 
@@ -70,7 +71,18 @@ export default function Transactions() {
             {loading ? (
             <Loading text="Loading transactions..." />
             ) : (
-            <TransactionList transactions={transactions} filtered={categoryId !== ''} />
+            <TransactionList
+                transactions={transactions}
+                filtered={categoryId !== ''}
+                onDeleted={() => {
+                    setSuccess('Transaction deleted.');
+                    setReloadKey((k) => k + 1);
+                }}
+                onEdit={(tx) => {
+                    setEditingTx(tx);
+                    setFormOpen(true);
+                }}
+            />
             )}
         </div>
 
@@ -87,12 +99,17 @@ export default function Transactions() {
 
         <TransactionForm
             isOpen={formOpen}
-            onClose={() => setFormOpen(false)}
-            wallets={wallets}
-            onSaved={() => {
-            setSuccess('Transaction saved.');
-            setReloadKey((k) => k + 1);
+            initialData={editingTx}
+            onClose={() => {
+                setFormOpen(false);
+                setEditingTx(null);
             }}
+            onSaved={(isEdit) => {
+                setSuccess(isEdit ? 'Transaction updated.' : 'Transaction added.');
+                setEditingTx(null);
+                setReloadKey((k) => k + 1);
+            }}
+            wallets={wallets}
         />
         </Layout>
     );
