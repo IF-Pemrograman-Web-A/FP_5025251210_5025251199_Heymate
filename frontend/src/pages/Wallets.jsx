@@ -6,7 +6,7 @@ import Alert from '../components/common/Alert';
 import WalletCard, { StatBubble } from '../components/wallets/WalletCard';
 import WalletForm from '../components/wallets/WalletForm';
 import { formatRupiah } from '../components/dashboard/SummaryCards';
-import { getWallets } from '../services/master';
+import { getWallets, deleteWallet } from '../services/master';
 import { getAllTransactions } from '../services/transactions';
 
 /**
@@ -33,6 +33,8 @@ export default function Wallets() {
     const [success, setSuccess] = useState('');
     const [formOpen, setFormOpen] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
+    const [deletingId, setDeletingId] = useState(null);
+    const [editingWallet, setEditingWallet] = useState(null);
 
     useEffect(() => {
         let active = true;
@@ -63,6 +65,24 @@ export default function Wallets() {
         active = false;
         };
     }, [reloadKey]);
+
+        const handleDelete = async (wallet) => {
+        const yakin = window.confirm(`Delete wallet "${wallet.nama}"?`);
+        if (!yakin) return;
+
+        setDeletingId(wallet.id);
+        setError('');
+        setSuccess('');
+        try {
+            await deleteWallet(wallet.id);
+            setSuccess(`Wallet "${wallet.nama}" deleted.`);
+            setReloadKey((k) => k + 1);
+        } catch (err) {
+            setError(err.message || 'Failed to delete wallet.');
+        } finally {
+            setDeletingId(null);
+        }
+    };
 
     const arus = useMemo(() => (transactions ? hitungArus(transactions) : null), [transactions]);
 
@@ -148,12 +168,18 @@ export default function Wallets() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {wallets.map((w) => (
-                    <WalletCard
+                <WalletCard
                     key={w.id}
                     wallet={w}
                     inflow={arus ? arus[w.id]?.inflow ?? 0 : null}
                     outflow={arus ? arus[w.id]?.outflow ?? 0 : null}
-                    />
+                    onEdit={(wallet) => {
+                        setEditingWallet(wallet);
+                        setFormOpen(true);
+                    }}
+                    onDelete={handleDelete}
+                    deleting={deletingId === w.id}
+                />
                 ))}
                 </div>
             </>
@@ -162,10 +188,15 @@ export default function Wallets() {
 
         <WalletForm
             isOpen={formOpen}
-            onClose={() => setFormOpen(false)}
-            onSaved={() => {
-            setSuccess('Wallet saved.');
-            setReloadKey((k) => k + 1);
+            initialData={editingWallet}
+            onClose={() => {
+                setFormOpen(false);
+                setEditingWallet(null);
+            }}
+            onSaved={(isEdit) => {
+                setSuccess(isEdit ? 'Wallet updated.' : 'Wallet saved.');
+                setEditingWallet(null);
+                setReloadKey((k) => k + 1);
             }}
         />
         </Layout>

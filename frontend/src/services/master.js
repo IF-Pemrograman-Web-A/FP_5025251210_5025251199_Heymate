@@ -25,3 +25,18 @@ export function createWallet(data) {
         body: JSON.stringify(data),
     });
 }
+
+export function updateWallet(id, data) {
+    return apiRequest('/wallets.php', {
+        method: 'PUT',
+        params: { id },
+        body: JSON.stringify(data),
+    });
+}
+
+export function deleteWallet(id) {
+    return apiRequest('/wallets.php', {
+        method: 'DELETE',
+        params: { id },
+    });
+}
